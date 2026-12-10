@@ -94,6 +94,13 @@
   .chap-card .go{font-size:.78rem;color:var(--dusty-deep);font-weight:700}
   .chap-card[disabled]{cursor:default;opacity:.75}
 
+  .month-pill{
+    font-family:var(--hand);font-size:1.5rem;color:var(--thread);background:var(--paper);
+    border:2px solid var(--blush-deep);border-radius:999px;padding:4px 22px;box-shadow:var(--shadow);
+  }
+  .node.trip .thumb,.node.trip .thumb-ph{aspect-ratio:3/4}
+  .node.trip .card h3{font-size:1.45rem}
+
   /* date node */
   .node{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;margin:0 0 44px}
   .node .dot{
@@ -222,8 +229,7 @@
 (function(){
   const $ = s => document.querySelector(s);
   const S = STORY;
-  const chapters = S.chapters.slice().sort((a,b)=>a.number-b.number);
-
+  
   // ----- hero -----
   const t = S.title.split(" ");
   const last = t.pop();
@@ -243,48 +249,46 @@
   countUp($("#daysMet"), daysSince(S.metOn));
   countUp($("#daysTogether"), daysSince(S.togetherSince));
 
-  // ----- build reading list -----
-  const pad = n => "ch" + n;
-  const img = (ch, p) => `images/${pad(ch)}/${p === 0 ? "cover" : "p" + p}.png`;
-  const items = []; // every readable moment, in order
-  chapters.forEach(ch => (ch.moments || []).forEach(m => {
-    if(ch.status !== "soon") items.push({ch, m, idx: items.length});
-  }));
+  // ----- data -----
+  const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const events = (S.events || []).map((ev, i) => {
+    const [y, mo, d] = ev.date.split("-").map(Number);
+    return Object.assign({}, ev, {
+      idx: i,
+      folder: ev.id || ev.date,
+      label: ev.show || `${d} ${MONTHS[mo - 1]} ${y}`,
+      month: `${MONTHS[mo - 1]} ${y}`
+    });
+  });
+  const img = (ev, p) => `images/${ev.folder}/${p === 0 ? "cover" : "p" + p}.png`;
 
   // ----- timeline -----
   const tl = $("#timeline");
-  let side = 0;
   const fallback = (el, cls) => el.onerror = () => { const d = document.createElement("div"); d.className = cls; el.replaceWith(d); };
+  let lastMonth = "";
 
-  chapters.forEach(ch => {
-    const ready = ch.status !== "soon";
-    const c = document.createElement("div");
-    c.className = "chap reveal"; c.id = pad(ch.number);
-    c.innerHTML = `<button class="chap-card" ${ready ? "" : "disabled"}>
-        <img class="chap-thumb" src="${img(ch.number, 0)}" alt="">
-        <div><div class="label">Chapter ${ch.number}</div><h2>${ch.title}</h2>
-        <div class="go">${ready ? "Read the whole chapter →" : "Coming soon"}</div></div></button>`;
-    fallback(c.querySelector(".chap-thumb"), "chap-thumb");
-    if(ready) c.querySelector("button").onclick = () => openChapter(ch);
-    tl.appendChild(c);
-
-    (ch.moments || []).forEach(m => {
-      const it = items.find(x => x.m === m);
-      const n = document.createElement("section");
-      n.className = "node reveal " + (side++ % 2 ? "right" : "left") + (m.big ? " big" : "");
-      const first = (m.pages && m.pages[0]) || 0;
-      const count = (m.pages || []).length;
-      n.innerHTML = `<div class="dot">${m.big ? "♥" : ""}</div>
-        <button class="card${ready ? "" : " soon"}">
-          <img class="thumb" src="${img(ch.number, first)}" alt="" loading="lazy">
-          <div class="card-body"><div class="mdate">${m.date}</div><h3>${m.title}</h3>
-          <div class="meta">${ready ? count + (count === 1 ? " page" : " pages") + " · read →" : "coming soon"}</div></div>
-        </button>
-        <div class="side-date">${m.date}</div>`;
-      fallback(n.querySelector(".thumb"), "thumb-ph");
-      if(it) n.querySelector(".card").onclick = () => openMoment(it.idx);
-      tl.appendChild(n);
-    });
+  events.forEach((ev, i) => {
+    if(ev.month !== lastMonth){
+      lastMonth = ev.month;
+      const m = document.createElement("div");
+      m.className = "chap reveal";
+      m.innerHTML = `<div class="month-pill">${ev.month}</div>`;
+      tl.appendChild(m);
+    }
+    const n = document.createElement("section");
+    n.id = ev.folder;
+    n.className = "node reveal " + (i % 2 ? "right" : "left") + (ev.big ? " big" : "") + (ev.cover ? " trip" : "");
+    const pages = ev.pages || 0;
+    n.innerHTML = `<div class="dot">${ev.big ? "♥" : ""}</div>
+      <button class="card">
+        <img class="thumb" src="${img(ev, ev.cover ? 0 : 1)}" alt="" loading="lazy">
+        <div class="card-body"><div class="mdate">${ev.label}</div><h3>${ev.title}</h3>
+        <div class="meta">${pages} ${pages === 1 ? "page" : "pages"} · read →</div></div>
+      </button>
+      <div class="side-date">${ev.label}</div>`;
+    fallback(n.querySelector(".thumb"), "thumb-ph");
+    n.querySelector(".card").onclick = () => openEvent(i);
+    tl.appendChild(n);
   });
 
   const io = new IntersectionObserver(es => es.forEach(e => {
@@ -295,49 +299,37 @@
   // ----- reader -----
   const reader = $("#reader"), pagesEl = $("#pages"), bar = $("#progressBar");
 
-  function render(titleHtml, srcs, endHtml, hash){
-    $("#readerTitle").innerHTML = titleHtml;
+  function openEvent(i){
+    const ev = events[i]; if(!ev) return;
+    const next = events[i + 1];
+    $("#readerTitle").innerHTML = `<small>${ev.label}</small>${ev.title}`;
     pagesEl.innerHTML = "";
+    const srcs = [];
+    if(ev.cover) srcs.push({url: img(ev, 0), cover: true});
+    for(let p = 1; p <= (ev.pages || 0); p++) srcs.push({url: img(ev, p), p});
     srcs.forEach((src, k) => {
       const wrap = document.createElement("div"); wrap.className = "page";
       const im = new Image(); im.loading = k < 2 ? "eager" : "lazy"; im.alt = ""; im.src = src.url;
       im.onerror = () => { if(src.cover){ wrap.remove(); return; } wrap.innerHTML = `<div class="page-ph">Page ${src.p}</div>`; };
       wrap.appendChild(im); pagesEl.appendChild(wrap);
     });
-    const end = document.createElement("div"); end.className = "reader-end"; end.innerHTML = endHtml;
+    const end = document.createElement("div"); end.className = "reader-end";
+    end.innerHTML = `<p>~ ${ev.label} ~</p><div class="btns">
+      ${next ? `<button data-n>Next: ${next.title} →</button>` : ""}
+      <button class="ghost" data-close>Back to timeline</button></div>`;
     pagesEl.appendChild(end);
-    end.querySelectorAll("[data-m]").forEach(b => b.onclick = () => openMoment(+b.dataset.m));
+    end.querySelector("[data-n]")?.addEventListener("click", () => openEvent(i + 1));
     end.querySelector("[data-close]").onclick = closeReader;
     reader.classList.add("open"); document.body.style.overflow = "hidden";
     pagesEl.scrollTop = 0; bar.style.width = "0";
-    history.replaceState(null, "", "#" + hash);
-  }
-
-  function openMoment(i){
-    const it = items[i]; if(!it) return;
-    const {ch, m} = it, next = items[i + 1];
-    render(`<small>${m.date}</small>${m.title}`,
-      (m.pages || []).map(p => ({url: img(ch.number, p), p})),
-      `<p>~ ${m.date} ~</p><div class="btns">
-        ${next ? `<button data-m="${i + 1}">Next: ${next.m.title} →</button>` : ""}
-        <button class="ghost" data-close>Back to timeline</button></div>`,
-      "m" + (i + 1));
-  }
-
-  function openChapter(ch){
-    const all = [...new Set((ch.moments || []).flatMap(m => m.pages || []))].sort((a,b) => a - b);
-    const firstNext = items.find(x => x.ch.number > ch.number);
-    render(`<small>Chapter ${ch.number}</small>${ch.title}`,
-      [{url: img(ch.number, 0), cover: true}, ...all.map(p => ({url: img(ch.number, p), p}))],
-      `<p>~ end of chapter ${ch.number} ~</p><div class="btns">
-        ${firstNext ? `<button data-m="${firstNext.idx}">Next: ${firstNext.m.title} →</button>` : ""}
-        <button class="ghost" data-close>Back to timeline</button></div>`,
-      pad(ch.number));
+    history.replaceState(null, "", "#" + ev.folder);
   }
 
   function closeReader(){
+    const id = location.hash.slice(1);
     reader.classList.remove("open"); document.body.style.overflow = "";
     history.replaceState(null, "", location.pathname);
+    if(id) document.getElementById(id)?.scrollIntoView({block:"center"});
   }
 
   pagesEl.addEventListener("scroll", () => {
@@ -348,9 +340,8 @@
   document.addEventListener("keydown", e => { if(e.key === "Escape" && reader.classList.contains("open")) closeReader(); });
 
   // open a chapter directly from a link like  .../#ch3
-  const hc = location.hash.match(/^#ch(\d+)$/), hm = location.hash.match(/^#m(\d+)$/);
-  if(hc){ const ch = chapters.find(c => c.number === +hc[1]); if(ch && ch.status !== "soon") openChapter(ch); }
-  if(hm) openMoment(+hm[1] - 1);
+  const hi = events.findIndex(ev => "#" + ev.folder === decodeURIComponent(location.hash));
+  if(hi >= 0) openEvent(hi);
 })();
 </script>
 </body>
