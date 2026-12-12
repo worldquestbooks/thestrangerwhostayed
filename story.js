@@ -54,6 +54,13 @@ const STORY = {
     { date: "2023-05-09", title: "A wedding & café hopping in Kanchanaburi", pages: 1 },
     { date: "2023-05-13", show: "13–14 May 2023", title: "Slow mornings, onsen & tea", pages: 2 },
     { date: "2023-06-02", title: "The shape-shifting robot", pages: 1 },
-    { date: "2023-06-10", show: "10–12 Jun 2023", title: "Guangzhou with Oil", pages: 6, cover: true }
+    { date: "2023-06-10", show: "10–12 Jun 2023", title: "Guangzhou with Oil", pages: 6, cover: true },
+    { date: "2023-06-30", title: "Happy 6 months", pages: 1, big: true },
+    { date: "2023-07-01", title: "Café hopping at Tiengna", pages: 1 },
+    { date: "2023-07-02", title: "Caught dancing", pages: 1 },
+    { date: "2023-07-28", title: "Our usual spot in Kanchanaburi", pages: 1 },
+    { date: "2023-07-29", title: "Secret seafood buffet", pages: 1 },
+    { date: "2023-08-01", title: "Morning workout, matching rings", pages: 1 },
+    { date: "2023-08-03", title: "Taan's birthday: Opa!", pages: 2, big: true }
   ]
 };
