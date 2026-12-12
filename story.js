@@ -28,6 +28,12 @@ const STORY = {
   togetherSince: "2022-12-01",
   ending: "And the story is still being written…",
 
+  // รหัสผ่านหน้าแรก: เก็บเป็นรหัสลับ (SHA-256) ไม่ใช่ตัวรหัสจริง
+  // รหัสตอนนี้ = วันที่เจอกัน 30102022  อยากเปลี่ยนรหัส บอก Claude ให้สร้างค่าใหม่ให้
+  // ลบบรรทัด passwordHash ออก = ไม่ต้องใส่รหัส
+  passwordHint: "The day we first met (DDMMYYYY)",
+  passwordHash: "b623fb50b76b5debea95a41606cdd2801b83b53d4871cf2cb4c464fc5367fab0",
+
   events: [
     { date: "2022-10-30", title: "The night we met", pages: 6, cover: true, big: true },
     { date: "2022-11-01", show: "Early Nov 2022", title: "A thank-you message", pages: 1 },

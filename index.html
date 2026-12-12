@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Stranger Who Stayed · Lynn & Taan</title>
+<meta name="robots" content="noindex, nofollow">
 <meta name="description" content="The story of Lynn & Taan, told one chapter at a time.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -191,6 +192,24 @@
   .reader-end button{padding:11px 20px;border-radius:999px;background:var(--blush-deep);color:#2a282e;font-weight:700}
   .reader-end button.ghost{background:rgba(255,255,255,.12);color:#fff}
 
+
+  /* ---------- LOCK ---------- */
+  .lock{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:24px;
+    background:var(--cream);
+    background-image:radial-gradient(circle at 20% 15%, rgba(244,217,214,.7), transparent 45%),radial-gradient(circle at 80% 85%, rgba(159,180,199,.5), transparent 45%)}
+  .lock.hidden{display:none}
+  .lock-box{text-align:center;max-width:360px;width:100%}
+  .lock-box .heart{font-size:2.4rem;color:var(--thread);animation:beat 2.4s ease-in-out infinite}
+  .lock-box h2{font-family:var(--serif);font-weight:600;font-size:1.9rem;margin:6px 0 4px}
+  .lock-box p{font-family:var(--hand);font-size:1.45rem;color:var(--ink-soft);margin-bottom:18px}
+  .lock-box input{width:100%;font:inherit;font-size:1.3rem;text-align:center;letter-spacing:.25em;padding:14px;border-radius:14px;
+    border:2px solid var(--blush-deep);background:var(--paper);color:var(--ink);outline:none}
+  .lock-box input:focus{border-color:var(--thread)}
+  .lock-box button{margin-top:12px;width:100%;padding:13px;border-radius:999px;background:var(--dusty-deep);color:#fff;font-weight:700;font-size:1rem}
+  .lock-box .err{height:1.4em;margin-top:10px;color:var(--thread);font-size:.9rem}
+  .shake{animation:shake .4s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+
   /* ---------- MOBILE ---------- */
   @media (max-width:760px){
     .mini{margin:0;width:auto;justify-content:flex-start;gap:8px;padding:9px}
@@ -216,6 +235,17 @@
 </style>
 </head>
 <body>
+
+<div class="lock" id="lock">
+  <form class="lock-box" id="lockForm" autocomplete="off">
+    <div class="heart">♥</div>
+    <h2>Lynn &amp; Taan</h2>
+    <p id="lockHint">Enter our special date</p>
+    <input id="lockInput" type="password" inputmode="numeric" placeholder="••••••••" aria-label="Password">
+    <button type="submit">Open our story</button>
+    <div class="err" id="lockErr"></div>
+  </form>
+</div>
 
 <section class="hero">
   <div class="eyebrow">a manga about us</div>
@@ -400,6 +430,38 @@
   // open a chapter directly from a link like  .../#ch3
   const hi = events.findIndex(ev => "#" + ev.folder === decodeURIComponent(location.hash));
   if(hi >= 0) openEvent(hi);
+})();
+</script>
+<script>
+// ----- simple password lock (keeps casual visitors out; not real security) -----
+(function(){
+  const lock = document.getElementById("lock");
+  const want = (typeof STORY !== "undefined" && STORY.passwordHash) || "";
+  if(typeof STORY !== "undefined" && STORY.passwordHint) document.getElementById("lockHint").textContent = STORY.passwordHint;
+  if(!want){ lock.classList.add("hidden"); return; }
+  let saved = ""; try { saved = localStorage.getItem("ht-unlock") || ""; } catch(e){}
+  if(saved === want){ lock.classList.add("hidden"); return; }
+  document.body.style.overflow = "hidden";
+  setTimeout(() => document.getElementById("lockInput").focus(), 100);
+  async function sha(s){
+    const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+    return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+  }
+  document.getElementById("lockForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const inp = document.getElementById("lockInput");
+    const got = await sha(inp.value.trim());
+    if(got === want){
+      try { localStorage.setItem("ht-unlock", want); } catch(e){}
+      lock.classList.add("hidden");
+      if(!document.getElementById("reader").classList.contains("open")) document.body.style.overflow = "";
+    } else {
+      document.getElementById("lockErr").textContent = "Not quite… try again ♥";
+      const box = document.querySelector(".lock-box");
+      box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake");
+      inp.select();
+    }
+  });
 })();
 </script>
 </body>
