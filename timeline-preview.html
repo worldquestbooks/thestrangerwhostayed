@@ -115,6 +115,11 @@
   .mini-card .md{font-family:var(--hand);font-size:1.1rem;color:var(--dusty-deep);padding:6px 9px 0;line-height:1.1}
   .mini-card .mt{font-family:var(--serif);font-size:.85rem;line-height:1.25;padding:2px 9px 9px}
 
+  .node.strip .mini{margin:0;width:auto;max-width:none;justify-content:flex-start}
+  .node.strip .mini-card{width:calc((100% - 20px) / 3)}
+  .node.right .mini{order:2}
+  .node.strip .side-date{font-size:1.35rem}
+
   /* date node */
   .node{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;margin:0 0 34px}
   .node .dot{
@@ -188,7 +193,8 @@
 
   /* ---------- MOBILE ---------- */
   @media (max-width:760px){
-    .mini{margin:0 0 26px 58px;width:auto;justify-content:flex-start;gap:8px;padding:9px}
+    .mini{margin:0;width:auto;justify-content:flex-start;gap:8px;padding:9px}
+    .node.right .mini{order:0}
     .mini-card{width:calc((100% - 16px) / 3)}
     .mini-card .md{font-size:.95rem;padding:5px 6px 0}
     .mini-card .mt{font-size:.72rem;padding:1px 6px 7px}
@@ -305,7 +311,8 @@ const STORY = {
     { date: "2023-07-28", title: "Our usual spot in Kanchanaburi", pages: 1 },
     { date: "2023-07-29", title: "Secret seafood buffet", pages: 1 },
     { date: "2023-08-01", title: "Morning workout, matching rings", pages: 1 },
-    { date: "2023-08-03", title: "Taan's birthday: Opa!", pages: 3, big: true }
+    { date: "2023-08-03", title: "Taan's birthday: Opa!", pages: 3, big: true },
+    { date: "2023-08-12", show: "12–14 Aug 2023", title: "Pattaya & the best hotel breakfast", pages: 4, cover: true }
   ]
 };
 </script>
@@ -349,34 +356,42 @@ const STORY = {
   // ----- timeline -----
   const tl = $("#timeline");
   const fallback = (el, cls) => el.onerror = () => { const d = document.createElement("div"); d.className = cls; el.replaceWith(d); };
-  // featured = big days and trips (cover); everything else is grouped into compact strips
+  // featured = big days and trips (cover). Small days between them are grouped into one strip.
+  // Strips and featured cards alternate left/right along the thread. A year label marks each new year.
   const isFeatured = ev => ev.big || ev.cover;
-  let lastMonth = "", side = 0, strip = null;
+  let side = 0, lastYear = "", pending = [];
 
-  function addMonth(month){
+  function addYear(y){
     const m = document.createElement("div");
     m.className = "chap reveal";
-    m.innerHTML = `<div class="month-pill">${month}</div>`;
+    m.innerHTML = `<div class="month-pill">${y}</div>`;
     tl.appendChild(m);
   }
 
-  function addMini(ev, i){
-    if(!strip){
-      strip = document.createElement("section");
-      strip.className = "mini reveal";
-      tl.appendChild(strip);
-    }
-    const c = document.createElement("button");
-    c.className = "mini-card"; c.id = ev.folder;
-    c.innerHTML = `<img src="${img(ev, 1)}" alt="" loading="lazy">
-      <div class="md">${ev.label}</div><div class="mt">${ev.title}</div>`;
-    fallback(c.querySelector("img"), "mini-ph");
-    c.onclick = () => openEvent(i);
-    strip.appendChild(c);
+  function flushStrip(){
+    if(!pending.length) return;
+    const n = document.createElement("section");
+    n.className = "node strip reveal " + (side++ % 2 ? "right" : "left");
+    const first = pending[0].ev, last = pending[pending.length - 1].ev;
+    const yr = s => (s.match(/\d{4}$/) || [""])[0];
+    const a = yr(first.label) && yr(first.label) === yr(last.label) ? first.label.replace(/\s*\d{4}$/, "") : first.label;
+    const range = pending.length === 1 ? first.label : `${a} – ${last.label}`;
+    n.innerHTML = `<div class="dot"></div><div class="mini"></div><div class="side-date">${range}</div>`;
+    const box = n.querySelector(".mini");
+    pending.forEach(({ev, i}) => {
+      const c = document.createElement("button");
+      c.className = "mini-card"; c.id = ev.folder;
+      c.innerHTML = `<img src="${img(ev, 1)}" alt="" loading="lazy">
+        <div class="md">${ev.label}</div><div class="mt">${ev.title}</div>`;
+      fallback(c.querySelector("img"), "mini-ph");
+      c.onclick = () => openEvent(i);
+      box.appendChild(c);
+    });
+    tl.appendChild(n);
+    pending = [];
   }
 
   function addFeatured(ev, i){
-    strip = null;
     const n = document.createElement("section");
     n.id = ev.folder;
     n.className = "node reveal " + (side++ % 2 ? "right" : "left") + (ev.big ? " big" : "") + (ev.cover ? " trip" : "");
@@ -394,9 +409,12 @@ const STORY = {
   }
 
   events.forEach((ev, i) => {
-    if(ev.month !== lastMonth){ lastMonth = ev.month; strip = null; addMonth(ev.month); }
-    isFeatured(ev) ? addFeatured(ev, i) : addMini(ev, i);
+    const y = ev.date.slice(0, 4);
+    if(y !== lastYear){ flushStrip(); lastYear = y; addYear(y); }
+    if(isFeatured(ev)){ flushStrip(); addFeatured(ev, i); }
+    else pending.push({ev, i});
   });
+  flushStrip();
 
   const io = new IntersectionObserver(es => es.forEach(e => {
     if(e.isIntersecting){ e.target.classList.add("show"); io.unobserve(e.target); }
