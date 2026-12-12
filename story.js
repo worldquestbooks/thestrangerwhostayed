@@ -61,6 +61,7 @@ const STORY = {
     { date: "2023-07-28", title: "Our usual spot in Kanchanaburi", pages: 1 },
     { date: "2023-07-29", title: "Secret seafood buffet", pages: 1 },
     { date: "2023-08-01", title: "Morning workout, matching rings", pages: 1 },
-    { date: "2023-08-03", title: "Taan's birthday: Opa!", pages: 2, big: true }
+    { date: "2023-08-03", title: "Taan's birthday: Opa!", pages: 3, big: true },
+    { date: "2023-08-12", show: "12–14 Aug 2023", title: "Pattaya & the best hotel breakfast", pages: 4, cover: true }
   ]
 };
