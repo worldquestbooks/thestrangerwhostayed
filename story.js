@@ -68,6 +68,13 @@ const STORY = {
     { date: "2023-07-29", title: "Secret seafood buffet", pages: 1 },
     { date: "2023-08-01", title: "Morning workout, matching rings", pages: 1 },
     { date: "2023-08-03", title: "Taan's birthday: Opa!", pages: 3, big: true },
-    { date: "2023-08-12", show: "12–14 Aug 2023", title: "Pattaya & the best hotel breakfast", pages: 4, cover: true }
+    { date: "2023-08-12", show: "12–14 Aug 2023", title: "Pattaya & the best hotel breakfast", pages: 4, cover: true },
+    { date: "2023-08-21", title: "The famous carrot cake", pages: 1 },
+    { date: "2023-08-27", title: "Shabu party with friends", pages: 1 },
+    { date: "2023-09-03", title: "A birthday surprise… of the wrong kind", pages: 1 },
+    { date: "2023-09-08", title: "Legendary sushi at Tomomi", pages: 1 },
+    { date: "2023-09-09", show: "9–10 Sep 2023", title: "Sneaking off to Hua Hin", pages: 1 },
+    { date: "2023-09-23", title: "Shabu party, round two", pages: 1 },
+    { date: "2023-09-27", show: "27–30 Sep 2023", title: "Khao Yai: all aboard the family train", pages: 5, cover: true, big: true }
   ]
 };
