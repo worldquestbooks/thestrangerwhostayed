@@ -86,6 +86,6 @@ const STORY = {
     { date: "2023-11-25", title: "Our first Christmas tree", pages: 1 },
     { date: "2023-11-28", title: "Packing for Japan", pages: 1 },
     { date: "2023-12-05", title: "A dad for the day", pages: 1, big: true },
-    { date: "2023-12-09", show: "9–17 Dec 2023", title: "Japan: Taan's first time", pages: 14, cover: true, big: true }
+    { date: "2023-12-09", show: "9–17 Dec 2023", title: "Japan: Taan's first time", pages: 18, cover: true, big: true }
   ]
 };
