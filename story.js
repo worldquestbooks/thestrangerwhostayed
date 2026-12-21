@@ -75,6 +75,17 @@ const STORY = {
     { date: "2023-09-08", title: "Legendary sushi at Tomomi", pages: 1 },
     { date: "2023-09-09", show: "9–10 Sep 2023", title: "Sneaking off to Hua Hin", pages: 1 },
     { date: "2023-09-23", title: "Shabu party, round two", pages: 1 },
-    { date: "2023-09-27", show: "27–30 Sep 2023", title: "Khao Yai: all aboard the family train", pages: 5, cover: true, big: true }
+    { date: "2023-09-27", show: "27–30 Sep 2023", title: "Khao Yai: all aboard the family train", pages: 5, cover: true, big: true },
+    { date: "2023-10-13", title: "Sunrise ride & a day with Cooper", pages: 1 },
+    { date: "2023-10-22", title: "Morning workout, afternoon knockout", pages: 1 },
+    { date: "2023-10-24", show: "24–25 Oct 2023", title: "Hospital stay & pork crisps", pages: 1 },
+    { date: "2023-10-31", title: "Trick or treat!", pages: 1 },
+    { date: "2023-11-04", title: "Flowers from Pak Khlong Talat", pages: 1 },
+    { date: "2023-11-11", title: "Flower market, round two", pages: 1 },
+    { date: "2023-11-15", show: "15–19 Nov 2023", title: "Missing you (and your swollen eye)", pages: 2 },
+    { date: "2023-11-25", title: "Our first Christmas tree", pages: 1 },
+    { date: "2023-11-28", title: "Packing for Japan", pages: 1 },
+    { date: "2023-12-05", title: "A dad for the day", pages: 1, big: true },
+    { date: "2023-12-09", show: "9–17 Dec 2023", title: "Japan: Taan's first time", pages: 14, cover: true, big: true }
   ]
 };
